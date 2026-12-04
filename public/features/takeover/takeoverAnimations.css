@@ -1,0 +1,439 @@
+/* ===== DROP 4: HOSTILE TAKEOVER — DESTRUCTION, CAGE & OVERLAY ===== */
+
+/* Lock underlying interactions while destructing or taken over */
+body.is-destructing #mainAppView,
+body.is-destructing .topbar,
+body.is-taken-over #mainAppView,
+body.is-taken-over .topbar {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 1. Header / Nav Bar */
+body.is-destructing .topbar {
+  animation: destructTopbar 4.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+}
+body.is-restoring .topbar {
+  animation: destructTopbar 1.8s cubic-bezier(0.22, 1, 0.36, 1) reverse forwards;
+}
+
+/* 2. NammaFix Logo Glitch & Split */
+body.is-destructing .brand h1,
+body.is-destructing #spottyMascotSlot {
+  animation: destructLogo 3.6s ease-in-out forwards;
+}
+body.is-restoring .brand h1,
+body.is-restoring #spottyMascotSlot {
+  animation: destructLogo 1.6s ease-in-out reverse forwards;
+}
+
+/* 3. Interactive Map */
+body.is-destructing .map-panel {
+  animation: destructMap 4.5s ease-in forwards;
+}
+body.is-restoring .map-panel {
+  animation: destructMap 1.8s ease-out reverse forwards;
+}
+
+/* 4. Issue List / Community Reports */
+body.is-destructing .feed-panel {
+  animation: destructFeed 4.4s ease-in forwards;
+}
+body.is-restoring .feed-panel {
+  animation: destructFeed 1.8s ease-out reverse forwards;
+}
+
+/* 5. Main Report Issue Button */
+body.is-destructing #openReportBtn {
+  animation: destructReportBtn 3.8s ease-in forwards;
+}
+body.is-restoring #openReportBtn {
+  animation: destructReportBtn 1.6s ease-out reverse forwards;
+}
+
+/* 6. Spotty Pulled Toward CivicCorp */
+body.is-destructing #spottyWidget {
+  animation: destructSpottyPull 4.7s ease-in forwards;
+}
+body.is-restoring #spottyWidget {
+  animation: destructSpottyPull 1.8s ease-out reverse forwards;
+}
+
+body.is-taken-over #mainAppView,
+body.is-taken-over .topbar,
+body.is-taken-over #spottyWidget {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes destructTopbar {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  12% { transform: translate(-8px, 2px) rotate(-1.5deg); }
+  24% { transform: translate(9px, -2px) rotate(1.5deg); }
+  45% { transform: translate(-6px, 0) rotate(-3deg); }
+  100% { transform: translateY(-130%) rotate(-4deg); opacity: 0.15; }
+}
+
+@keyframes destructLogo {
+  0% { transform: skewX(0deg) rotate(0deg); filter: none; }
+  20% { transform: skewX(18deg) translateX(-4px); filter: hue-rotate(90deg); }
+  40% { transform: skewX(-20deg) translateX(6px); filter: invert(0.2); }
+  100% { transform: rotate(-18deg) scale(0.8); opacity: 0.2; }
+}
+
+@keyframes destructMap {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(6px, -4px) rotate(1.2deg); }
+  45% { transform: translate(-7px, 6px) rotate(-3deg); }
+  100% { transform: translateY(110px) rotate(-7deg); opacity: 0; }
+}
+
+@keyframes destructFeed {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  25% { transform: translate(-8px, 4px) rotate(1.5deg); }
+  55% { transform: translate(18px, 12px) rotate(4deg); opacity: 0.85; }
+  100% { transform: translateX(140px) rotate(9deg); opacity: 0; }
+}
+
+@keyframes destructReportBtn {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  30% { transform: translate(20px, -18px) rotate(120deg); }
+  100% { transform: translate(220px, -140px) rotate(540deg); opacity: 0; }
+}
+
+@keyframes destructSpottyPull {
+  0% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(-10px, -12px) rotate(-8deg); }
+  65% { transform: translate(180px, -120px) rotate(16deg) scale(1.05); }
+  100% { transform: translate(42vw, -40vh) scale(0.8); opacity: 0; }
+}
+
+/* ===== CIVICCORP TAKEOVER OVERLAY ===== */
+.takeover-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  background: radial-gradient(circle at top right, #3a1a0e 0%, #262626 55%, #171717 100%);
+  color: #e7c5a5;
+  overflow-y: auto;
+  padding: 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.takeover-overlay.hidden {
+  display: none;
+}
+
+.takeover-overlay.retreating {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.takeover-panel {
+  width: 100%;
+  max-width: 980px;
+  background: #262626;
+  border: 3px solid #a64b28;
+  border-radius: 18px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.takeover-banner {
+  background: #a64b28;
+  color: #ffffff;
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.civiccorp-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.6px;
+}
+
+.civiccorp-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #262626;
+  color: #e7c5a5;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  border: 2px solid #e7c5a5;
+}
+
+.takeover-content {
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.takeover-headline {
+  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.takeover-tagline {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #e7c5a5;
+}
+
+.propaganda-list {
+  margin: 0 0 18px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #f5ebe0;
+  font-size: 14px;
+}
+
+.claw-takeover-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #1c1c1c;
+  border: 1px solid #a64b28;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.claw-takeover-avatar {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+}
+
+.claw-retreat-bubble {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Captured Spotty & Cage */
+.capture-zone {
+  background: #1b1b1b;
+  border: 2px solid #a64b28;
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cage-wrapper {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  border: 4px solid #52525b;
+  border-radius: 12px 12px 6px 6px;
+  background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.cage-spotty-inner {
+  width: 124px;
+  height: 124px;
+  perspective: 600px;
+}
+
+.cage-spotty-3d {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: scaredTremble 0.25s ease-in-out infinite alternate;
+}
+
+.cage-wrapper.cage-unlocked .cage-spotty-3d {
+  animation: cageVictoryPop 0.55s ease forwards;
+}
+
+.cage-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-evenly;
+  pointer-events: none;
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+}
+
+.cage-bar {
+  width: 6px;
+  height: 100%;
+  background: linear-gradient(90deg, #9ca3af, #4b5563, #d1d5db);
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.cage-wrapper.cage-unlocked .cage-bars {
+  transform: translateY(-105%);
+  opacity: 0;
+}
+
+.cage-keyhole-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(38, 38, 38, 0.85);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  opacity: 0.72;
+  transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+  z-index: 4;
+}
+
+.cage-keyhole-btn:hover,
+.cage-keyhole-btn:focus-visible {
+  opacity: 1;
+  transform: scale(1.12);
+  box-shadow: 0 0 12px #facc15;
+  outline: 2px solid #facc15;
+}
+
+.cage-wrapper.cage-unlocked .cage-keyhole-btn {
+  transform: rotate(25deg) scale(1.2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scared-mood-pill {
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.6px;
+}
+
+.capture-speech-bubble {
+  width: 100%;
+  min-height: 54px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  transition: opacity 0.25s ease;
+}
+
+.capture-speech-bubble.faded {
+  opacity: 0.25;
+}
+
+/* Restoration Toast Banner */
+.restored-banner {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2600;
+  background: #16a34a;
+  color: #ffffff;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  box-shadow: 0 12px 30px rgba(22, 163, 74, 0.4);
+}
+
+.restored-banner.hidden {
+  display: none;
+}
+
+/* Challenge Demo Bar */
+.challenge-demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.challenge-demo-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.civic-defender-badge {
+  background: #fef08a;
+  color: #854d0e;
+  border: 1px solid #eab308;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+@keyframes scaredTremble {
+  0% { transform: translate(-2px, 0) rotateY(-12deg) rotateZ(-2deg); }
+  100% { transform: translate(2px, -1px) rotateY(12deg) rotateZ(2deg); }
+}
+
+@keyframes cageVictoryPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.16) rotateY(180deg); }
+  100% { transform: scale(1) rotateY(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-destructing .topbar,
+  body.is-destructing .brand h1,
+  body.is-destructing #spottyMascotSlot,
+  body.is-destructing .map-panel,
+  body.is-destructing .feed-panel,
+  body.is-destructing #openReportBtn,
+  body.is-destructing #spottyWidget,
+  body.is-restoring .topbar,
+  body.is-restoring .brand h1,
+  body.is-restoring #spottyMascotSlot,
+  body.is-restoring .map-panel,
+  body.is-restoring .feed-panel,
+  body.is-restoring #openReportBtn,
+  body.is-restoring #spottyWidget,
+  .cage-spotty-3d {
+    animation-duration: 0.25s !important;
+  }
+}
+
+@media (max-width: 780px) {
+  .takeover-content {
+    grid-template-columns: 1fr;
+  }
+}

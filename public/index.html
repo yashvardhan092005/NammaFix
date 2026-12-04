@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NammaFix — Civic Issue Reporter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/features/interview/interview.css" />
+  <link rel="stylesheet" href="/features/security/security.css" />
+  <link rel="stylesheet" href="/features/takeover/takeoverAnimations.css" />
+  <link rel="stylesheet" href="/features/roast/roast.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div id="spottyMascotSlot" class="mascot-slot" aria-label="Spotty mascot" title="Spotty — Civic Detective"></div>
+        <div>
+          <h1>NammaFix <span class="web2-badge">Web 2.0 BETA</span></h1>
+          <p class="tagline">Bengaluru's Civic Issue Reporter &mdash; potholes, streetlights &amp; bins from Reported to Fixed.</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="time-machine" role="group" aria-label="Time Machine era switcher">
+          <span class="tm-label">Era:</span>
+          <button type="button" class="tm-btn" data-era="1999">1999</button>
+          <button type="button" class="tm-btn" data-era="2010">2010</button>
+          <button type="button" class="tm-btn" data-era="2077">2077</button>
+          <button type="button" class="tm-btn active" data-era="now">Now</button>
+        </div>
+        <button id="openInterviewBtn" class="btn btn-secondary">Interview Showdown</button>
+        <button id="openLedgerBtn" class="btn btn-secondary">Feedback Ledger</button>
+        <div id="staffAuthBar" class="staff-auth-bar">
+          <button id="openStaffLoginBtn" class="btn btn-secondary">Staff Login</button>
+        </div>
+        <button id="openReportBtn" class="btn btn-primary">+ Report Issue</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1999 Retro Banner & Visitor Counter (shown only in era-1999) -->
+  <div class="retro-banner" aria-hidden="true">
+    <marquee scrollamount="5">*** WELCOME TO NAMMAFIX.BIZ — BENGALURU'S #1 CIVIC PORTAL — BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 AT 800x600 ***</marquee>
+    <div class="retro-counter">You are visitor #000042</div>
+  </div>
+
+  <main id="mainAppView" class="container main-content">
+    <!-- Compact CivicCorp Interview Invitation -->
+    <section class="interview-invite-card" aria-label="CivicCorp Interview Showdown invitation">
+      <div>
+        <strong>CivicCorp is hiring. Can Spotty survive the interview?</strong>
+        <div class="muted" style="color:#e7c5a5;">Face Mr. Claw in a word-battle showdown and unlock Spotty's Employee of the Month CEO outfit.</div>
+      </div>
+      <button type="button" id="inviteStartInterviewBtn" class="btn btn-civiccorp btn-sm">Start Interview</button>
+    </section>
+
+    <!-- Judge Demonstration Controls (Drop 3, 6 & 7) -->
+    <section id="challengeDemoBar" class="challenge-demo-bar" aria-label="Challenge Showcase"></section>
+
+    <!-- Live Stats Bar (Interactive) -->
+    <section class="stats-grid" aria-label="Civic issue statistics">
+      <button type="button" class="stat-card stat-interactive" data-stat-mode="all">
+        <span class="stat-label">Total Reports</span>
+        <strong class="stat-value" id="statTotal">0</strong>
+        <span class="stat-hint">Click to inspect all</span>
+      </button>
+      <button type="button" class="stat-card stat-reported stat-interactive" data-stat-mode="Reported">
+        <span class="stat-label">Reported</span>
+        <strong class="stat-value" id="statReported">0</strong>
+        <span class="stat-hint">Click to see reports</span>
+      </button>
+      <button type="button" class="stat-card stat-progress stat-interactive" data-stat-mode="ActiveProgress">
+        <span class="stat-label">In Progress</span>
+        <strong class="stat-value" id="statInProgress">0</strong>
+        <span class="stat-hint">Acknowledged &amp; active</span>
+      </button>
+      <button type="button" class="stat-card stat-fixed stat-interactive" data-stat-mode="Fixed">
+        <span class="stat-label">Fixed</span>
+        <strong class="stat-value" id="statFixed">0</strong>
+        <span class="stat-hint">Verified resolutions</span>
+      </button>
+      <button type="button" class="stat-card stat-upvotes stat-interactive" data-stat-mode="upvotes">
+        <span class="stat-label">Community Upvotes</span>
+        <strong class="stat-value" id="statUpvotes">0</strong>
+        <span class="stat-hint">Top priority reports</span>
+      </button>
+    </section>
+
+    <!-- Interactive Stat Report Summary Drawer -->
+    <section id="statReportPanel" class="stat-report-panel hidden" aria-live="polite"></section>
+
+    <!-- Map + Feed Workspace -->
+    <section class="workspace">
+      <!-- Left: Interactive Map -->
+      <aside class="map-panel">
+        <div class="panel-header">
+          <h2>Bengaluru Live Issue Map</h2>
+          <div class="map-legend">
+            <span class="legend-item"><i class="dot dot-low"></i>Low</span>
+            <span class="legend-item"><i class="dot dot-medium"></i>Medium</span>
+            <span class="legend-item"><i class="dot dot-high"></i>High</span>
+            <span class="legend-item"><i class="dot dot-critical"></i>Critical</span>
+            <span class="legend-item"><i class="dot dot-fixed"></i>Fixed</span>
+          </div>
+        </div>
+        <div id="issuesMap" class="map-container"></div>
+      </aside>
+
+      <!-- Right: Filterable Feed -->
+      <section class="feed-panel">
+        <div class="filters-bar">
+          <input
+            type="search"
+            id="searchInput"
+            class="input search-input"
+            placeholder="Search by street, ward, keyword, or ID..."
+          />
+          <select id="filterType" class="select" aria-label="Filter by issue type">
+            <option value="All">All Types</option>
+            <option value="Pothole">Pothole</option>
+            <option value="Broken Streetlight">Broken Streetlight</option>
+            <option value="Overflowing Bin">Overflowing Bin</option>
+            <option value="Water Leak">Water Leak</option>
+            <option value="Damaged Sidewalk">Damaged Sidewalk</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="filterSeverity" class="select" aria-label="Filter by severity">
+            <option value="All">All Severities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <select id="filterStatus" class="select" aria-label="Filter by status">
+            <option value="All">All Statuses</option>
+            <option value="Reported">Reported</option>
+            <option value="Acknowledged">Acknowledged</option>
+            <option value="In Progress">In Progress</option>
+            <option value="ActiveProgress">Acknowledged + In Progress</option>
+            <option value="Fixed">Fixed</option>
+          </select>
+          <select id="sortBy" class="select" aria-label="Sort issues">
+            <option value="upvotes">Sort: Most Upvoted</option>
+            <option value="newest">Sort: Newest</option>
+            <option value="severity">Sort: Highest Severity</option>
+          </select>
+        </div>
+
+        <div id="issuesList" class="issues-list"></div>
+      </section>
+    </section>
+
+    <!-- Drop 8: Roast My Form -->
+    <section id="roastFormSection" class="roast-section" aria-label="Citizen Contact and Feedback"></section>
+  </main>
+
+  <!-- Report Issue Modal -->
+  <div id="reportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-backdrop" data-close="reportModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="reportModalTitle">Report a Civic Issue</h2>
+        <button class="icon-btn" data-close="reportModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="reportForm" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="issueType">Issue Type *</label>
+            <select id="issueType" class="select" required>
+              <option value="Pothole">Pothole</option>
+              <option value="Broken Streetlight">Broken Streetlight</option>
+              <option value="Overflowing Bin">Overflowing Bin</option>
+              <option value="Water Leak">Water Leak</option>
+              <option value="Damaged Sidewalk">Damaged Sidewalk</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="issueSeverity">Severity *</label>
+            <select id="issueSeverity" class="select" required>
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="issueTitle">Short Title</label>
+          <input type="text" id="issueTitle" class="input" placeholder="e.g., Deep pothole near metro gate" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="issueLocation">Location / Landmark *</label>
+            <input type="text" id="issueLocation" class="input" placeholder="e.g., 12th Main, Indiranagar" required />
+          </div>
+          <div class="form-group">
+            <label for="issueWard">Bengaluru Ward / Area</label>
+            <input type="text" id="issueWard" class="input" list="bengaluruWards" placeholder="e.g., Ward 80 - Indiranagar" />
+            <datalist id="bengaluruWards">
+              <option value="Ward 80 - Indiranagar"></option>
+              <option value="Ward 151 - Koramangala"></option>
+              <option value="Ward 45 - Malleshwaram"></option>
+              <option value="Ward 174 - HSR Layout"></option>
+              <option value="Ward 169 - Jayanagar"></option>
+              <option value="Ward 111 - Shanthala Nagar"></option>
+              <option value="Ward 84 - Whitefield"></option>
+              <option value="Ward 192 - Electronic City"></option>
+              <option value="Ward 11 - Yelahanka"></option>
+              <option value="Ward 156 - Banashankari"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label>Pin Location on Map (click to adjust)</label>
+            <button type="button" id="useGeoBtn" class="btn-link">Use My GPS</button>
+          </div>
+          <div id="pickerMap" class="picker-map"></div>
+          <small id="coordsPreview" class="muted">Lat: 12.9716, Lng: 77.5946</small>
+        </div>
+
+        <div class="form-group">
+          <label for="issuePhoto">Photo Evidence (optional, camera or gallery)</label>
+          <input type="file" id="issuePhoto" class="input" accept="image/*" capture="environment" />
+          <div id="issuePhotoPreview" class="photo-preview hidden"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="issueDescription">Description</label>
+          <textarea id="issueDescription" class="textarea" rows="3" placeholder="Add helpful details for repair crews..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="reporterName">Your Name (optional)</label>
+          <input type="text" id="reporterName" class="input" placeholder="Anonymous Citizen" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="reportModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Issue Details & Status Tracker Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-backdrop" data-close="detailModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="detailId" class="issue-id"></span>
+          <h2 id="detailModalTitle">Issue Details</h2>
+        </div>
+        <button class="icon-btn" data-close="detailModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="detailBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Staff Login Modal -->
+  <div id="staffLoginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="staffLoginTitle">
+    <div class="modal-backdrop" data-close="staffLoginModal"></div>
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <h2 id="staffLoginTitle">Staff Portal Login</h2>
+        <button class="icon-btn" data-close="staffLoginModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="staffLoginForm" class="modal-body">
+        <p class="muted" style="margin: 0;">Sign in as municipal staff to acknowledge, update progress, and upload fixed-situation verification photos.</p>
+        <div class="form-group">
+          <label for="staffUsername">Staff ID *</label>
+          <input type="text" id="staffUsername" class="input" placeholder="e.g., staff" required />
+        </div>
+        <div class="form-group">
+          <label for="staffPassword">Password *</label>
+          <input type="password" id="staffPassword" class="input" placeholder="Enter password" required />
+        </div>
+        <div class="demo-creds">
+          Demo credentials: <code>staff</code> / <code>nammafix123</code>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="staffLoginModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dedicated /interview Route Arena -->
+  <main id="interviewPageRoot" class="container interview-view hidden"></main>
+
+  <!-- Drop 7: The Bouncer Security Gate -->
+  <div id="securityGateRoot" class="security-gate-overlay hidden"></div>
+
+  <!-- Drop 6: Hostile Takeover CivicCorp Overlay -->
+  <div id="takeoverOverlayRoot" class="takeover-overlay hidden"></div>
+
+  <!-- Restoration Banner -->
+  <div id="restoredBanner" class="restored-banner hidden" role="status" aria-live="polite">NAMMAFIX RESTORED</div>
+
+  <!-- Feedback Ledger Modal -->
+  <div id="ledgerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ledgerTitle">
+    <div class="modal-backdrop" data-close="ledgerModal"></div>
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-header">
+        <div>
+          <span class="issue-id">DECODED ARCHIVE (IST)</span>
+          <h2 id="ledgerTitle">The Feedback Ledger</h2>
+        </div>
+        <button class="icon-btn" data-close="ledgerModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="ledgerBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Floating Spotty Mascot Commentator Widget -->
+  <aside id="spottyWidget" class="spotty-widget" aria-live="polite">
+    <div id="spottyBubble" class="spotty-bubble hidden"></div>
+    <div class="spotty-card">
+      <div id="spotty3dStage" class="spotty-3d-stage">
+        <div id="spotty3dAvatar" class="spotty-3d-avatar"></div>
+      </div>
+      <div class="spotty-meta">
+        <div class="spotty-name-row">
+          <strong>Spotty</strong>
+          <span id="spottyCrown" class="spotty-crown hidden" title="Employee of the Month">&#9733;</span>
+        </div>
+        <span id="spottyRoleLabel" class="spotty-role">Civic Detective</span>
+        <span id="spottyMoodBadge" class="spotty-mood-badge mood-HAPPY">HAPPY</span>
+        <div id="spottyRewardSlot" class="hidden"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="/app.js"></script>
+  <script type="module" src="/spotty.js"></script>
+</body>
+</html>

@@ -1,0 +1,728 @@
+/* ===== CIVICCORP VS NAMMAFIX INTERVIEW ARENA ===== */
+.interview-view {
+  padding: 20px 0 44px;
+}
+
+.interview-shell {
+  background: #f5f2ed;
+  border: 1px solid #d6cfc4;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 18px 45px rgba(20, 20, 20, 0.12);
+}
+
+.arena-topbar {
+  background: #262626;
+  color: #e7c5a5;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 3px solid #a64b28;
+}
+
+.arena-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.arena-brand-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #e7c5a5;
+}
+
+.arena-brand h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #ffffff;
+}
+
+.arena-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Meters Row */
+.arena-meters {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.fighter-meter {
+  background: #ffffff;
+  border: 1px solid #dfd8cd;
+  border-radius: 12px;
+  padding: 12px 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.fighter-meter.spotty-meter {
+  border-left: 4px solid #1b4332;
+}
+
+.fighter-meter.claw-meter {
+  border-right: 4px solid #a64b28;
+}
+
+.fighter-meter.meter-hit {
+  animation: arenaShake 0.42s ease;
+  border-color: #dc2626;
+}
+
+.meter-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+}
+
+.spotty-meter .meter-title-row { color: #1b4332; }
+.claw-meter .meter-title-row { color: #a64b28; }
+
+.arena-meter-track {
+  height: 14px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.arena-meter-fill {
+  height: 100%;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotty-fill { background: linear-gradient(90deg, #1b4332, #16a34a); }
+.claw-fill { background: linear-gradient(90deg, #262626, #a64b28); }
+
+.vs-pill {
+  background: #262626;
+  color: #e7c5a5;
+  border: 2px solid #a64b28;
+  border-radius: 12px;
+  padding: 8px 14px;
+  text-align: center;
+  min-width: 90px;
+}
+
+.vs-pill strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.vs-pill span {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Split Stage */
+.arena-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  position: relative;
+}
+
+.fighter-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 220px;
+  justify-content: center;
+}
+
+.fighter-spotty {
+  background: linear-gradient(160deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid #1b4332;
+}
+
+.fighter-claw {
+  background: linear-gradient(160deg, #f5ebe0 0%, #e7c5a5 100%);
+  border: 2px solid #a64b28;
+}
+
+.fighter-avatar-stage {
+  width: 116px;
+  height: 116px;
+  perspective: 650px;
+}
+
+.fighter-avatar-3d {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fighter-avatar-3d.hit-shake { animation: arenaShake 0.45s ease; }
+.fighter-avatar-3d.hit-flash { animation: arenaFlash 0.45s ease; }
+.fighter-avatar-3d.mood-VICTORIOUS { animation: arenaCelebrate 0.9s ease infinite alternate; }
+.fighter-avatar-3d.mood-DEFEATED { transform: rotateX(18deg) translateY(8px); filter: grayscale(0.35); }
+.fighter-avatar-3d.mood-NERVOUS { transform: rotateY(14deg) rotateZ(-3deg); }
+.fighter-avatar-3d.mood-PANICKING { animation: arenaPanic 0.35s ease infinite alternate; }
+.fighter-avatar-3d.mood-FURIOUS { animation: arenaShake 0.4s ease infinite; }
+
+.fighter-name {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.fighter-mood-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.fighter-spotty .fighter-mood-pill {
+  background: #1b4332;
+  color: #ecfdf5;
+}
+
+.fighter-claw .fighter-mood-pill {
+  background: #262626;
+  color: #e7c5a5;
+}
+
+.floating-dmg {
+  position: absolute;
+  top: 14px;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #262626;
+  color: #fde047;
+  pointer-events: none;
+  animation: floatUpFade 1.15s ease forwards;
+  z-index: 5;
+}
+
+/* Status Bar (Combo, Super, Timer) */
+.arena-hud {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.hud-box {
+  background: #ffffff;
+  border: 1px solid #dfd8cd;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.hud-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.combo-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.combo-dot {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  transition: background 0.2s;
+}
+
+.combo-dot.filled {
+  background: #16a34a;
+}
+
+.combo-banner {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #a64b28;
+}
+
+.timer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.timer-value {
+  font-size: 16px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-value.warning {
+  color: #dc2626;
+  animation: pulseWarn 0.5s ease infinite alternate;
+}
+
+.timer-track {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  background: #a64b28;
+  transition: width 0.1s linear;
+}
+
+.timer-fill.warning {
+  background: #dc2626;
+}
+
+/* Question & Replies */
+.arena-question {
+  background: #262626;
+  color: #ffffff;
+  border-left: 5px solid #a64b28;
+  border-radius: 12px;
+  padding: 16px 18px;
+  min-height: 70px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.arena-reaction {
+  background: #e7c5a5;
+  color: #262626;
+  border: 1px solid #a64b28;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.arena-reaction.hidden {
+  display: none;
+}
+
+.arena-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arena-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #d6cfc4;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s, background 0.15s;
+}
+
+.arena-option-btn:hover:not(:disabled) {
+  border-color: #1b4332;
+  background: #f0fdf4;
+  transform: translateX(3px);
+}
+
+.arena-option-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.arena-option-btn.reveal-WITTY { border-color: #16a34a; background: #dcfce7; }
+.arena-option-btn.reveal-SAFE { border-color: #0284c7; background: #e0f2fe; }
+.arena-option-btn.reveal-CRINGE { border-color: #dc2626; background: #fee2e2; }
+
+.opt-key {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #262626;
+  color: #e7c5a5;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.super-move-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid #a64b28;
+  background: linear-gradient(90deg, #262626, #a64b28);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.super-move-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Start & End Screens */
+.start-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+}
+
+.difficulty-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diff-card {
+  border: 2px solid #d6cfc4;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diff-card.selected {
+  border-color: #a64b28;
+  background: #fdf6ee;
+}
+
+.record-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.record-tile {
+  background: #ffffff;
+  border: 1px solid #dfd8cd;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.record-tile span {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.record-tile strong {
+  font-size: 18px;
+  color: #262626;
+}
+
+.end-screen {
+  text-align: center;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.end-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Invitation Banner on Main Site */
+.interview-invite-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #262626;
+  color: #e7c5a5;
+  border-left: 5px solid #a64b28;
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.interview-invite-card strong {
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.btn-civiccorp {
+  background: #a64b28;
+  color: #ffffff;
+}
+
+.btn-civiccorp:hover {
+  background: #8c3d1f;
+}
+
+/* Outfit Reward Badge */
+.eotm-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  background: #fef08a;
+  color: #854d0e;
+  border: 1px solid #eab308;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.outfit-switch-btn {
+  margin-top: 4px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Era Restyling of Interview Arena */
+body.era-1999 .interview-shell,
+body.era-1999 .fighter-card,
+body.era-1999 .hud-box,
+body.era-1999 .arena-option-btn {
+  background: #c0c0c0;
+  border: 3px outset #ffffff;
+  border-radius: 0;
+  color: #000080;
+}
+
+body.era-2010 .interview-shell {
+  box-shadow: 0 18px 40px rgba(37, 99, 235, 0.2);
+}
+
+body.era-2010 .arena-option-btn {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+}
+
+body.era-2077 .interview-shell,
+body.era-2077 .fighter-meter,
+body.era-2077 .hud-box,
+body.era-2077 .arena-option-btn {
+  background: #0b1120;
+  border-color: #00f0ff;
+  color: #e0f2fe;
+}
+
+body.era-2077 .fighter-spotty {
+  background: linear-gradient(160deg, #052e16 0%, #020617 100%);
+  border-color: #00f0ff;
+}
+
+body.era-2077 .fighter-claw {
+  background: linear-gradient(160deg, #431407 0%, #020617 100%);
+  border-color: #ff00aa;
+}
+
+@keyframes arenaShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotateY(-12deg); }
+  40% { transform: translateX(8px) rotateY(12deg); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+@keyframes arenaFlash {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.45) drop-shadow(0 0 12px #facc15); }
+}
+
+@keyframes arenaCelebrate {
+  0% { transform: translateY(0) rotateY(-10deg); }
+  100% { transform: translateY(-10px) rotateY(10deg); }
+}
+
+@keyframes arenaPanic {
+  0% { transform: translateX(-4px) rotateZ(-4deg); }
+  100% { transform: translateX(4px) rotateZ(4deg); }
+}
+
+@keyframes floatUpFade {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-28px); }
+}
+
+@keyframes pulseWarn {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fighter-meter.meter-hit,
+  .fighter-avatar-3d,
+  .timer-value.warning,
+  .floating-dmg {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .arena-meters,
+  .arena-stage,
+  .arena-hud,
+  .start-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== FACING EACH OTHER + MOVING HANDS & MOUTHS ===== */
+.fighter-card.interactive-fighter {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fighter-card.interactive-fighter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
+}
+
+.fighter-avatar-3d.facing-right {
+  transform: rotateY(18deg);
+}
+
+.fighter-avatar-3d.facing-left {
+  transform: rotateY(-18deg);
+}
+
+.spotty-mouth-open,
+.claw-mouth-open {
+  opacity: 0;
+  transform-origin: 50px 59px;
+}
+
+.is-talking .spotty-mouth-open,
+.is-talking .claw-mouth-open {
+  animation: mouthTalk 0.24s ease-in-out infinite alternate;
+}
+
+.spotty-hand-group {
+  transform-origin: 76px 64px;
+  animation: spottyHandBob 2.4s ease-in-out infinite;
+}
+
+.is-talking .spotty-hand-group,
+.is-poked .spotty-hand-group {
+  animation: spottyHandGesture 0.35s ease-in-out infinite alternate;
+}
+
+.claw-hand-group {
+  transform-origin: 24px 72px;
+  animation: clawHandIdle 2.8s ease-in-out infinite;
+}
+
+.is-talking .claw-hand-group,
+.is-poked .claw-hand-group {
+  animation: clawHandTalk 0.35s ease-in-out infinite alternate;
+}
+
+.claw-hand-group.claw-applause {
+  animation: clawClap 0.38s ease-in-out infinite alternate;
+}
+
+.claw-tail {
+  transform-origin: 76px 76px;
+  animation: clawTailWag 2.6s ease-in-out infinite alternate;
+}
+
+.fighter-quip {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  right: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-align: center;
+  z-index: 6;
+  pointer-events: none;
+}
+
+@keyframes mouthTalk {
+  0% { opacity: 0.15; transform: scaleY(0.35); }
+  100% { opacity: 0.95; transform: scaleY(1.15); }
+}
+
+@keyframes spottyHandBob {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-7deg) translateY(-1px); }
+}
+
+@keyframes spottyHandGesture {
+  0% { transform: rotate(-4deg); }
+  100% { transform: rotate(14deg) translateY(-2px); }
+}
+
+@keyframes clawHandIdle {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg) translateY(-1px); }
+}
+
+@keyframes clawHandTalk {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-16deg) translateY(-2px); }
+}
+
+@keyframes clawClap {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0.88); }
+}
+
+@keyframes clawTailWag {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotty-hand-group,
+  .claw-hand-group,
+  .claw-tail,
+  .is-talking .spotty-mouth-open,
+  .is-talking .claw-mouth-open {
+    animation: none !important;
+  }
+}

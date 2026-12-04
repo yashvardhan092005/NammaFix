@@ -1,0 +1,12 @@
+{
+  "name": "civic-issue-reporter",
+  "version": "1.0.0",
+  "description": "Civic Issue Reporter platform for potholes, broken streetlights, overflowing bins, and public issue tracking.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
